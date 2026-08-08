@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>অর্ডার ফর্ম</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+  :root, [data-theme="dark"]{
+    --bg-1:#06080f; --bg-2:#11172c; --bg-3:#1b2547;
+    --orb1:rgba(207,157,79,0.5); --orb2:rgba(75,98,196,0.45); --orb3:rgba(150,120,220,0.32);
+    --grain-opacity:0.035;
+    --gold:#cf9d4f; --gold-soft:#e8c583;
+    --gold-wash:rgba(207,157,79,0.08); --gold-wash-strong:rgba(207,157,79,0.14); --gold-border:rgba(207,157,79,0.35);
+    --ink:#f4f1ea; --muted:#9aa3b9; --muted-2:#6b7488; --placeholder-c:#5c6478;
+    --glass:rgba(255,255,255,0.045); --glass-border:rgba(255,255,255,0.09);
+    --surface:rgba(255,255,255,0.035); --surface-hover:rgba(255,255,255,0.055);
+    --surface-border:rgba(255,255,255,0.1); --surface-border-strong:rgba(255,255,255,0.18);
+    --panel:#0d1224; --panel-border:rgba(255,255,255,0.1);
+    --danger:#e8735c; --danger-wash:rgba(232,115,92,0.1); --danger-border:rgba(232,115,92,0.3);
+    --ok:#6fcf97; --ok-wash:rgba(111,207,151,0.1); --ok-border:rgba(111,207,151,0.3);
+    --card-shadow:0 30px 80px -20px rgba(0,0,0,0.6);
+    --scrollbar-thumb:rgba(255,255,255,0.15);
+    --btn-ink:#151016;
+  }
+  [data-theme="light"]{
+    --bg-1:#f4efe3; --bg-2:#ece2c9; --bg-3:#e2d3a4;
+    --orb1:rgba(196,145,60,0.30); --orb2:rgba(96,116,190,0.16); --orb3:rgba(150,120,220,0.14);
+    --grain-opacity:0.02;
+    --gold:#a9762e; --gold-soft:#8a5c1e;
+    --gold-wash:rgba(169,118,46,0.09); --gold-wash-strong:rgba(169,118,46,0.16); --gold-border:rgba(169,118,46,0.4);
+    --ink:#221c10; --muted:#6b6152; --muted-2:#8b8272; --placeholder-c:#a49a89;
+    --glass:rgba(255,255,255,0.55); --glass-border:rgba(90,70,20,0.12);
+    --surface:rgba(255,255,255,0.6); --surface-hover:rgba(255,255,255,0.85);
+    --surface-border:rgba(90,70,20,0.16); --surface-border-strong:rgba(90,70,20,0.3);
+    --panel:#fffdf8; --panel-border:rgba(90,70,20,0.14);
+    --danger:#c0402b; --danger-wash:rgba(192,64,43,0.08); --danger-border:rgba(192,64,43,0.28);
+    --ok:#1f8a53; --ok-wash:rgba(31,138,83,0.08); --ok-border:rgba(31,138,83,0.28);
+    --card-shadow:0 30px 70px -22px rgba(90,60,10,0.22);
+    --scrollbar-thumb:rgba(90,70,20,0.2);
+    --btn-ink:#221604;
+  }
+
+  *{box-sizing:border-box;}
+
+  html,body{
+    margin:0; padding:0; min-height:100vh;
+    font-family:'Inter','Hind Siliguri',sans-serif;
+    background:var(--bg-1); color:var(--ink); overflow-x:hidden;
+    transition:background 0.35s ease, color 0.35s ease;
+  }
+
+  .scene{
+    position:fixed; inset:0; z-index:0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, var(--bg-3), transparent 60%),
+      linear-gradient(180deg, var(--bg-2) 0%, var(--bg-1) 70%);
+    overflow:hidden; transition:background 0.35s ease;
+  }
+
+  .orb{ position:absolute; border-radius:50%; filter:blur(60px); opacity:1; will-change:transform; transition:background 0.35s ease; }
+  .orb-1{ width:38vmax;height:38vmax; top:-12vmax; left:-8vmax;
+    background:radial-gradient(circle at 30% 30%, var(--orb1), rgba(0,0,0,0) 70%);
+    animation:float1 18s ease-in-out infinite; }
+  .orb-2{ width:32vmax;height:32vmax; bottom:-14vmax; right:-10vmax;
+    background:radial-gradient(circle at 60% 40%, var(--orb2), rgba(0,0,0,0) 70%);
+    animation:float2 22s ease-in-out infinite; }
+  .orb-3{ width:22vmax;height:22vmax; top:35%; left:60%;
+    background:radial-gradient(circle at 50% 50%, var(--orb3), rgba(0,0,0,0) 70%);
+    animation:float3 26s ease-in-out infinite; }
+
+  @keyframes float1{ 0%,100%{ transform:translate(0,0) scale(1);} 50%{ transform:translate(4vmax,3vmax) scale(1.08);} }
+  @keyframes float2{ 0%,100%{ transform:translate(0,0) scale(1);} 50%{ transform:translate(-3vmax,-4vmax) scale(1.06);} }
+  @keyframes float3{ 0%,100%{ transform:translate(0,0) scale(1);} 50%{ transform:translate(-2vmax,3vmax) scale(0.94);} }
+
+  .grain{
+    position:fixed; inset:0; z-index:1; pointer-events:none; opacity:var(--grain-opacity);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .wrap{ position:relative; z-index:2; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:6vh 5vw; }
+
+  .card{
+    width:100%; max-width:580px;
+    background:var(--glass); border:1px solid var(--glass-border); border-radius:22px;
+    backdrop-filter:blur(22px) saturate(140%); -webkit-backdrop-filter:blur(22px) saturate(140%);
+    padding:28px 36px 36px;
+    box-shadow:var(--card-shadow), inset 0 1px 0 rgba(255,255,255,0.06);
+    animation:rise 0.9s cubic-bezier(.19,1,.22,1) both;
+    transition:background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+
+  @keyframes rise{ from{ opacity:0; transform:translateY(26px) scale(0.98);} to{ opacity:1; transform:translateY(0) scale(1);} }
+
+  .topbar{ display:flex; justify-content:flex-end; gap:8px; margin-bottom:16px; }
+  .topbar-btn{
+    display:inline-flex; align-items:center; gap:6px;
+    background:var(--surface); border:1px solid var(--surface-border); color:var(--muted);
+    font-family:'Inter','Hind Siliguri',sans-serif; font-size:12.5px; font-weight:600;
+    padding:7px 12px; border-radius:999px; cursor:pointer;
+    transition:background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  .topbar-btn:hover{ background:var(--surface-hover); color:var(--ink); border-color:var(--surface-border-strong); }
+  .topbar-btn.icon-only{ padding:7px 11px; }
+  .topbar-btn i{ font-size:13px; }
+
+  .brand-header{
+    display:flex; align-items:center; gap:10px; margin-bottom:18px;
+  }
+  .brand-logo{
+    width:42px; height:42px; border-radius:11px; object-fit:cover;
+    border:1px solid var(--surface-border-strong);
+    box-shadow:0 6px 16px -6px rgba(0,0,0,0.4);
+  }
+  .brand-name{
+    font-family:'Fraunces','Hind Siliguri',serif; font-weight:600; font-size:19px;
+    letter-spacing:0.01em; color:var(--ink);
+  }
+
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px; font-size:12px; letter-spacing:0.14em;
+    text-transform:uppercase; color:var(--gold-soft); margin-bottom:14px;
+  }
+  .eyebrow::before{ content:""; width:18px;height:1px; background:var(--gold); display:inline-block; }
+
+  h1{
+    font-family:'Fraunces','Hind Siliguri',serif; font-weight:600; font-size:clamp(26px,4vw,34px);
+    line-height:1.15; margin:0 0 10px; color:var(--ink);
+  }
+  .sub{ color:var(--muted); font-size:15px; line-height:1.6; margin:0 0 30px; }
+
+  form{ display:flex; flex-direction:column; gap:18px; }
+  .field{ position:relative; display:flex; flex-direction:column; gap:8px; }
+  .row{ display:flex; gap:14px; }
+  .row .field{ flex:1; min-width:0; }
+
+  label{ font-size:13px; font-weight:600; color:var(--muted); letter-spacing:0.02em; }
+  label .req{ color:var(--gold-soft); margin-left:2px; }
+
+  input, textarea{
+    width:100%; background:var(--surface); border:1px solid var(--surface-border);
+    border-radius:12px; padding:13px 15px; color:var(--ink); font-family:'Inter','Hind Siliguri',sans-serif;
+    font-size:15px; outline:none; transition:border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+  }
+  textarea{ min-height:100px; resize:vertical; line-height:1.5; }
+  input::placeholder, textarea::placeholder{ color:var(--placeholder-c); }
+  input:hover, textarea:hover{ border-color:var(--surface-border-strong); }
+  input:focus, textarea:focus{
+    border-color:var(--gold); background:var(--surface-hover); box-shadow:0 0 0 4px var(--gold-wash-strong);
+  }
+  input.invalid, textarea.invalid{ border-color:var(--danger-border); }
+
+  /* ---------- custom dropdown ---------- */
+  .csel{ position:relative; }
+  .csel-trigger{
+    width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px;
+    background:var(--surface); border:1px solid var(--surface-border);
+    border-radius:12px; padding:13px 15px; color:var(--ink); font-family:inherit; font-size:15px;
+    cursor:pointer; transition:border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    text-align:left;
+  }
+  .csel-trigger:hover{ border-color:var(--surface-border-strong); }
+  .csel.open .csel-trigger{
+    border-color:var(--gold); background:var(--surface-hover); box-shadow:0 0 0 4px var(--gold-wash-strong);
+  }
+  .csel.invalid .csel-trigger{ border-color:var(--danger-border); }
+  .csel-value{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .csel-value.placeholder{ color:var(--placeholder-c); }
+  .csel-chevron{ flex-shrink:0; transition:transform 0.22s ease; opacity:0.8; }
+  .csel.open .csel-chevron{ transform:rotate(180deg); }
+
+  .csel-panel{
+    position:absolute; left:0; right:0; top:calc(100% + 8px); z-index:30;
+    background:var(--panel); border:1px solid var(--panel-border); border-radius:14px;
+    box-shadow:0 24px 60px -14px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.04);
+    max-height:264px; overflow-y:auto; padding:8px;
+    opacity:0; visibility:hidden; transform:translateY(-6px) scale(0.98);
+    transition:opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+  }
+  .csel.open .csel-panel{ opacity:1; visibility:visible; transform:translateY(0) scale(1); }
+
+  .csel-group{
+    font-size:11px; text-transform:uppercase; letter-spacing:0.09em; color:var(--muted-2);
+    padding:12px 10px 6px; font-weight:700;
+  }
+  .csel-group:first-child{ padding-top:6px; }
+  .csel-option{
+    padding:11px 12px; border-radius:9px; font-size:14.5px; color:var(--ink); cursor:pointer;
+    transition:background 0.15s ease, color 0.15s ease;
+  }
+  .csel-option:hover{ background:var(--gold-wash-strong); color:var(--gold-soft); }
+  .csel-option.selected{ color:var(--gold); font-weight:600; background:var(--gold-wash); }
+
+  .csel-panel::-webkit-scrollbar{ width:6px; }
+  .csel-panel::-webkit-scrollbar-track{ background:transparent; }
+  .csel-panel::-webkit-scrollbar-thumb{ background:var(--scrollbar-thumb); border-radius:10px; }
+
+  .err-msg{ font-size:12.5px; color:var(--danger); margin-top:2px; display:none; }
+  .field.show-err .err-msg{ display:block; }
+
+  .phone-hint{
+    display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ok);
+    opacity:0; max-height:0; overflow:hidden; margin-top:0;
+    transition:opacity 0.25s ease, max-height 0.25s ease, margin-top 0.25s ease;
+  }
+  .phone-hint.show{ opacity:1; max-height:22px; margin-top:1px; }
+  .phone-hint svg{ flex-shrink:0; }
+
+  /* ---------- conditional transaction-id block ---------- */
+  .txn-wrap{
+    display:grid; grid-template-rows:0fr; opacity:0; margin-top:-18px;
+    transition:grid-template-rows 0.35s ease, opacity 0.3s ease, margin-top 0.35s ease;
+  }
+  .txn-wrap.open{ grid-template-rows:1fr; opacity:1; margin-top:0; }
+  .txn-inner{ overflow:hidden; min-height:0; display:flex; flex-direction:column; gap:8px; }
+  .pay-note{
+    background:var(--gold-wash); border:1px solid var(--gold-border);
+    border-radius:10px; padding:10px 12px; color:var(--gold-soft);
+  }
+  .pay-note p{ font-size:12.5px; line-height:1.55; margin:0 0 8px; }
+  .pay-note p:last-child{ margin-bottom:0; }
+  .pay-numbers{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 8px; }
+  .num-chip{
+    display:inline-flex; align-items:center; gap:7px;
+    background:var(--surface); border:1px solid var(--gold-border);
+    color:var(--gold-soft); font-family:'Inter','Hind Siliguri',sans-serif; font-size:13px; font-weight:600;
+    letter-spacing:0.02em; padding:7px 12px; border-radius:999px; cursor:pointer;
+    transition:background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  }
+  .num-chip:hover{ background:var(--gold-wash-strong); }
+  .num-chip:active{ transform:scale(0.96); }
+  .num-chip.copied{ border-color:var(--ok-border); color:var(--ok); background:var(--ok-wash); }
+  .num-chip .chip-icon{ display:flex; flex-shrink:0; }
+
+  button{
+    margin-top:6px; position:relative; border:none; border-radius:12px; padding:15px 20px;
+    font-family:'Inter','Hind Siliguri',sans-serif; font-size:15px; font-weight:600; letter-spacing:0.01em;
+    color:var(--btn-ink); background:linear-gradient(135deg, var(--gold-soft), var(--gold) 70%); cursor:pointer;
+    overflow:hidden; transition:transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    box-shadow:0 14px 30px -10px var(--gold-wash-strong);
+  }
+  button:hover{ transform:translateY(-1px); filter:brightness(1.05); }
+  button:active{ transform:translateY(0px) scale(0.99); }
+  button:disabled{ opacity:0.7; cursor:progress; transform:none; }
+
+  .spinner{
+    display:none; width:15px;height:15px; border:2px solid rgba(0,0,0,0.25);
+    border-top-color:var(--btn-ink); border-radius:50%; animation:spin 0.7s linear infinite; margin-right:8px;
+  }
+  button.loading .spinner{ display:inline-block; }
+  @keyframes spin{ to{ transform:rotate(360deg);} }
+  .btn-inner{ display:flex; align-items:center; justify-content:center; }
+
+  .status{
+    margin-top:16px; font-size:14px; line-height:1.5; padding:12px 14px; border-radius:10px;
+    display:none; animation:fadeIn 0.3s ease both;
+  }
+  .status.show{ display:block; }
+  .status.ok{ background:var(--ok-wash); border:1px solid var(--ok-border); color:var(--ok); }
+  .status.err{ background:var(--danger-wash); border:1px solid var(--danger-border); color:var(--danger); }
+  @keyframes fadeIn{ from{ opacity:0; transform:translateY(-4px);} to{ opacity:1; transform:translateY(0);} }
+
+  .foot{ margin-top:24px; text-align:center; font-size:12.5px; color:var(--muted-2); display:flex; align-items:center; justify-content:center; gap:6px; }
+  .foot svg{ flex-shrink:0; }
+
+  .social-row{ display:flex; align-items:center; justify-content:center; gap:12px; margin-top:16px; }
+  .social-icon{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:36px; height:36px; border-radius:50%;
+    background:var(--surface); border:1px solid var(--surface-border); color:var(--muted);
+    font-size:15px; text-decoration:none;
+    transition:background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  }
+  .social-icon:hover{ background:var(--gold-wash-strong); border-color:var(--gold-border); color:var(--gold); transform:translateY(-2px); }
+
+  @media (prefers-reduced-motion: reduce){ .orb, .card{ animation:none !important; } }
+
+  @media (max-width:460px){
+    .card{ padding:22px 20px 26px; border-radius:18px; }
+    .row{ flex-direction:column; gap:18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="scene">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+<div class="grain"></div>
+
+<div class="wrap">
+  <div class="card">
+
+    <div class="topbar">
+      <button type="button" class="topbar-btn" id="langToggle" aria-label="Change language">
+        <i class="fa-solid fa-language"></i>
+        <span id="langLabel">EN</span>
+      </button>
+      <button type="button" class="topbar-btn icon-only" id="themeToggle" aria-label="Toggle theme">
+        <i class="fa-solid fa-sun" id="themeIcon"></i>
+      </button>
+    </div>
+
+    <div class="brand-header">
+      <img class="brand-logo" src="https://i.ibb.co.com/ybGJMT2/4068374a-2cce-42ae-94dc-548fb204b57b.png" alt="MiniPixelBD Logo">
+      <span class="brand-name">MiniPixelBD</span>
+    </div>
+
+    <span class="eyebrow" data-i18n="eyebrow">অর্ডার ফর্ম</span>
+    <h1 data-i18n="title">আপনার অর্ডার তথ্য দিন</h1>
+    <p class="sub" data-i18n="subtitle">নিচের ফর্মটি সঠিকভাবে পূরণ করুন — আমরা যত দ্রুত সম্ভব আপনার সাথে যোগাযোগ করে অর্ডার নিশ্চিত করব।</p>
+
+    <form id="orderForm" action="https://api.web3forms.com/submit" method="POST" novalidate>
+      <input type="hidden" name="access_key" value="9e657884-7dc2-414c-ba95-be9d3ae740d2">
+      <input type="hidden" name="subject" value="নতুন অর্ডার ফর্ম সাবমিশন">
+      <input type="hidden" name="from_name" value="অর্ডার ফর্ম">
+
+      <!-- Honeypot spam protection: keep hidden, must stay empty -->
+      <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
+
+      <div class="field">
+        <label for="name"><span data-i18n="labelName">পূর্ণ নাম</span> <span class="req">*</span></label>
+        <input type="text" id="name" name="name" placeholder="আপনার পূর্ণ নাম লিখুন" data-i18n-placeholder="placeholderName" required>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="phone"><span data-i18n="labelPhone">মোবাইল নম্বর</span> <span class="req">*</span></label>
+          <input type="tel" id="phone" name="মোবাইল_নম্বর" placeholder="01XXXXXXXXX" pattern="01[3-9][0-9]{8}" maxlength="11" required>
+          <span class="phone-hint" id="phoneHint">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            <span data-i18n="phoneHint">সচল ফোন নাম্বার — আমরা এই নম্বরে যোগাযোগ করব</span>
+          </span>
+        </div>
+        <div class="field">
+          <label for="altphone"><span data-i18n="labelAltPhone">বিকল্প নম্বর</span> <span class="req">*</span></label>
+          <input type="tel" id="altphone" name="বিকল্প_মোবাইল_নম্বর" placeholder="01XXXXXXXXX" pattern="01[3-9][0-9]{8}" maxlength="11" required>
+          <span class="phone-hint" id="altphoneHint">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            <span data-i18n="phoneHint">সচল ফোন নাম্বার — আমরা এই নম্বরে যোগাযোগ করব</span>
+          </span>
+          <span class="err-msg" id="altphoneErr" data-i18n="altphoneErr">মোবাইল ও বিকল্প নম্বর একই হতে পারবে না — দুটো ভিন্ন সচল নম্বর দিন</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="email"><span data-i18n="labelEmail">জিমেইল</span> <span class="req">*</span></label>
+        <input type="email" id="email" name="email" placeholder="you@gmail.com" required>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label><span data-i18n="labelDistrict">জেলা</span> <span class="req">*</span></label>
+          <div class="csel" id="districtSel">
+            <button type="button" class="csel-trigger" aria-haspopup="listbox">
+              <span class="csel-value placeholder">নির্বাচন করুন</span>
+              <svg class="csel-chevron" width="13" height="8" viewBox="0 0 14 9" fill="none"><path d="M1 1L7 7L13 1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </button>
+            <div class="csel-panel" role="listbox">
+              <div class="csel-group">ঢাকা বিভাগ</div>
+              <div class="csel-option" data-value="ঢাকা">ঢাকা</div>
+              <div class="csel-option" data-value="ফরিদপুর">ফরিদপুর</div>
+              <div class="csel-option" data-value="গাজীপুর">গাজীপুর</div>
+              <div class="csel-option" data-value="গোপালগঞ্জ">গোপালগঞ্জ</div>
+              <div class="csel-option" data-value="কিশোরগঞ্জ">কিশোরগঞ্জ</div>
+              <div class="csel-option" data-value="মাদারীপুর">মাদারীপুর</div>
+              <div class="csel-option" data-value="মানিকগঞ্জ">মানিকগঞ্জ</div>
+              <div class="csel-option" data-value="মুন্সিগঞ্জ">মুন্সিগঞ্জ</div>
+              <div class="csel-option" data-value="নারায়ণগঞ্জ">নারায়ণগঞ্জ</div>
+              <div class="csel-option" data-value="নরসিংদী">নরসিংদী</div>
+              <div class="csel-option" data-value="রাজবাড়ী">রাজবাড়ী</div>
+              <div class="csel-option" data-value="শরীয়তপুর">শরীয়তপুর</div>
+              <div class="csel-option" data-value="টাঙ্গাইল">টাঙ্গাইল</div>
+              <div class="csel-group">চট্টগ্রাম বিভাগ</div>
+              <div class="csel-option" data-value="বান্দরবান">বান্দরবান</div>
+              <div class="csel-option" data-value="ব্রাহ্মণবাড়িয়া">ব্রাহ্মণবাড়িয়া</div>
+              <div class="csel-option" data-value="চাঁদপুর">চাঁদপুর</div>
+              <div class="csel-option" data-value="চট্টগ্রাম">চট্টগ্রাম</div>
+              <div class="csel-option" data-value="কুমিল্লা">কুমিল্লা</div>
+              <div class="csel-option" data-value="কক্সবাজার">কক্সবাজার</div>
+              <div class="csel-option" data-value="ফেনী">ফেনী</div>
+              <div class="csel-option" data-value="খাগড়াছড়ি">খাগড়াছড়ি</div>
+              <div class="csel-option" data-value="লক্ষ্মীপুর">লক্ষ্মীপুর</div>
+              <div class="csel-option" data-value="নোয়াখালী">নোয়াখালী</div>
+              <div class="csel-option" data-value="রাঙ্গামাটি">রাঙ্গামাটি</div>
+              <div class="csel-group">রাজশাহী বিভাগ</div>
+              <div class="csel-option" data-value="বগুড়া">বগুড়া</div>
+              <div class="csel-option" data-value="চাঁপাইনবাবগঞ্জ">চাঁপাইনবাবগঞ্জ</div>
+              <div class="csel-option" data-value="জয়পুরহাট">জয়পুরহাট</div>
+              <div class="csel-option" data-value="নওগাঁ">নওগাঁ</div>
+              <div class="csel-option" data-value="নাটোর">নাটোর</div>
+              <div class="csel-option" data-value="পাবনা">পাবনা</div>
+              <div class="csel-option" data-value="রাজশাহী">রাজশাহী</div>
+              <div class="csel-option" data-value="সিরাজগঞ্জ">সিরাজগঞ্জ</div>
+              <div class="csel-group">খুলনা বিভাগ</div>
+              <div class="csel-option" data-value="বাগেরহাট">বাগেরহাট</div>
+              <div class="csel-option" data-value="চুয়াডাঙ্গা">চুয়াডাঙ্গা</div>
+              <div class="csel-option" data-value="যশোর">যশোর</div>
+              <div class="csel-option" data-value="ঝিনাইদহ">ঝিনাইদহ</div>
+              <div class="csel-option" data-value="খুলনা">খুলনা</div>
+              <div class="csel-option" data-value="কুষ্টিয়া">কুষ্টিয়া</div>
+              <div class="csel-option" data-value="মাগুরা">মাগুরা</div>
+              <div class="csel-option" data-value="মেহেরপুর">মেহেরপুর</div>
+              <div class="csel-option" data-value="নড়াইল">নড়াইল</div>
+              <div class="csel-option" data-value="সাতক্ষীরা">সাতক্ষীরা</div>
+              <div class="csel-group">বরিশাল বিভাগ</div>
+              <div class="csel-option" data-value="বরগুনা">বরগুনা</div>
+              <div class="csel-option" data-value="বরিশাল">বরিশাল</div>
+              <div class="csel-option" data-value="ভোলা">ভোলা</div>
+              <div class="csel-option" data-value="ঝালকাঠি">ঝালকাঠি</div>
+              <div class="csel-option" data-value="পটুয়াখালী">পটুয়াখালী</div>
+              <div class="csel-option" data-value="পিরোজপুর">পিরোজপুর</div>
+              <div class="csel-group">সিলেট বিভাগ</div>
+              <div class="csel-option" data-value="হবিগঞ্জ">হবিগঞ্জ</div>
+              <div class="csel-option" data-value="মৌলভীবাজার">মৌলভীবাজার</div>
+              <div class="csel-option" data-value="সুনামগঞ্জ">সুনামগঞ্জ</div>
+              <div class="csel-option" data-value="সিলেট">সিলেট</div>
+              <div class="csel-group">রংপুর বিভাগ</div>
+              <div class="csel-option" data-value="দিনাজপুর">দিনাজপুর</div>
+              <div class="csel-option" data-value="গাইবান্ধা">গাইবান্ধা</div>
+              <div class="csel-option" data-value="কুড়িগ্রাম">কুড়িগ্রাম</div>
+              <div class="csel-option" data-value="লালমনিরহাট">লালমনিরহাট</div>
+              <div class="csel-option" data-value="নীলফামারী">নীলফামারী</div>
+              <div class="csel-option" data-value="পঞ্চগড়">পঞ্চগড়</div>
+              <div class="csel-option" data-value="রংপুর">রংপুর</div>
+              <div class="csel-option" data-value="ঠাকুরগাঁও">ঠাকুরগাঁও</div>
+              <div class="csel-group">ময়মনসিংহ বিভাগ</div>
+              <div class="csel-option" data-value="জামালপুর">জামালপুর</div>
+              <div class="csel-option" data-value="ময়মনসিংহ">ময়মনসিংহ</div>
+              <div class="csel-option" data-value="নেত্রকোণা">নেত্রকোণা</div>
+              <div class="csel-option" data-value="শেরপুর">শেরপুর</div>
+            </div>
+          </div>
+          <input type="hidden" id="districtInput" name="জেলা" required>
+        </div>
+
+        <div class="field">
+          <label for="thana"><span data-i18n="labelThana">থানা</span> <span class="req">*</span></label>
+          <input type="text" id="thana" name="থানা" list="thanaList" placeholder="আপনার থানা লিখুন" data-i18n-placeholder="placeholderThana" required>
+          <datalist id="thanaList"></datalist>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="address"><span data-i18n="labelAddress">পূর্ণাঙ্গ ঠিকানা</span> <span class="req">*</span></label>
+        <textarea id="address" name="পূর্ণাঙ্গ_ঠিকানা" placeholder="বাড়ি/হোল্ডিং নম্বর, রোড, এলাকার নাম — কুরিয়ারের জন্য বিস্তারিত লিখুন" data-i18n-placeholder="placeholderAddress" required></textarea>
+      </div>
+
+      <div class="field">
+        <label><span data-i18n="labelPayment">পেমেন্ট মাধ্যম</span> <span class="req">*</span></label>
+        <div class="csel" id="paymentSel">
+          <button type="button" class="csel-trigger" aria-haspopup="listbox">
+            <span class="csel-value placeholder">নির্বাচন করুন</span>
+            <svg class="csel-chevron" width="13" height="8" viewBox="0 0 14 9" fill="none"><path d="M1 1L7 7L13 1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </button>
+          <div class="csel-panel" role="listbox">
+            <div class="csel-option" data-value="বিকাশ">বিকাশ (bKash)</div>
+            <div class="csel-option" data-value="নগদ">নগদ (Nagad)</div>
+            <div class="csel-option" data-value="ক্যাশ অন ডেলিভারি">ক্যাশ অন ডেলিভারি (Cash on Delivery)</div>
+          </div>
+        </div>
+        <input type="hidden" id="paymentInput" name="পেমেন্ট_মাধ্যম" required>
+      </div>
+
+      <div class="txn-wrap" id="txnWrap">
+        <div class="txn-inner">
+          <div class="row">
+            <div class="field">
+              <label for="txnid"><span data-i18n="labelTxnId">ট্রানজেকশন আইডি</span> <span class="req">*</span></label>
+              <input type="text" id="txnid" name="ট্রানজেকশন_আইডি" placeholder="যেমনঃ 8N7A9X2K1P" data-i18n-placeholder="placeholderTxnId">
+            </div>
+            <div class="field">
+              <label for="senderNumber"><span data-i18n="labelSenderNumber">যে নাম্বার থেকে পাঠিয়েছেন</span> <span class="req">*</span></label>
+              <input type="tel" id="senderNumber" name="প্রেরক_নাম্বার" placeholder="01XXXXXXXXX" pattern="01[3-9][0-9]{8}" maxlength="11">
+            </div>
+          </div>
+          <div class="pay-note" id="payNote"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="message"><span data-i18n="labelMessage">অতিরিক্ত তথ্য (ঐচ্ছিক)</span></label>
+        <textarea id="message" name="message" placeholder="পণ্যের বিবরণ বা কোনো বিশেষ নির্দেশনা থাকলে লিখুন..." data-i18n-placeholder="placeholderMessage"></textarea>
+      </div>
+
+      <button type="submit" id="submitBtn">
+        <span class="btn-inner">
+          <span class="spinner"></span>
+          <span class="btn-text" id="btnText" data-i18n="submitBtn">অর্ডার সাবমিট করুন</span>
+        </span>
+      </button>
+
+      <div class="status" id="statusBox"></div>
+    </form>
+
+    <p class="foot">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span data-i18n="footNote">আপনার তথ্য নিরাপদ এবং শুধুমাত্র অর্ডার প্রক্রিয়াকরণের জন্য ব্যবহৃত হবে।</span>
+    </p>
+
+    <div class="social-row">
+      <a href="https://instagram.com/minipixelbd" target="_blank" rel="noopener" class="social-icon" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+      <a href="https://tiktok.com/@minipixelbd" target="_blank" rel="noopener" class="social-icon" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+      <a href="https://facebook.com/minipixelbd" target="_blank" rel="noopener" class="social-icon" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+      <a href="https://minipixelbd.com" target="_blank" rel="noopener" class="social-icon" aria-label="Website"><i class="fa-solid fa-globe"></i></a>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =================== THEME =================== */
+function applyTheme(theme){
+  document.documentElement.setAttribute('data-theme', theme);
+  try{ localStorage.setItem('orderform_theme', theme); }catch(e){}
+  const icon = document.getElementById('themeIcon');
+  icon.className = theme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+}
+function initTheme(){
+  let saved = null;
+  try{ saved = localStorage.getItem('orderform_theme'); }catch(e){}
+  const preferLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+  applyTheme(saved || (preferLight ? 'light' : 'dark'));
+}
+document.getElementById('themeToggle').addEventListener('click', ()=>{
+  const cur = document.documentElement.getAttribute('data-theme');
+  applyTheme(cur === 'dark' ? 'light' : 'dark');
+});
+
+/* =================== LANGUAGE / I18N =================== */
+const I18N = {
+  bn: {
+    eyebrow:'অর্ডার ফর্ম', title:'আপনার অর্ডার তথ্য দিন',
+    subtitle:'নিচের ফর্মটি সঠিকভাবে পূরণ করুন — আমরা যত দ্রুত সম্ভব আপনার সাথে যোগাযোগ করে অর্ডার নিশ্চিত করব।',
+    labelName:'পূর্ণ নাম', placeholderName:'আপনার পূর্ণ নাম লিখুন',
+    labelPhone:'মোবাইল নম্বর', labelAltPhone:'বিকল্প নম্বর',
+    phoneHint:'সচল ফোন নাম্বার — আমরা এই নম্বরে যোগাযোগ করব',
+    altphoneErr:'মোবাইল ও বিকল্প নম্বর একই হতে পারবে না — দুটো ভিন্ন সচল নম্বর দিন',
+    labelEmail:'জিমেইল',
+    labelDistrict:'জেলা', labelThana:'থানা', placeholderThana:'আপনার থানা লিখুন',
+    labelAddress:'পূর্ণাঙ্গ ঠিকানা', placeholderAddress:'বাড়ি/হোল্ডিং নম্বর, রোড, এলাকার নাম — কুরিয়ারের জন্য বিস্তারিত লিখুন',
+    labelPayment:'পেমেন্ট মাধ্যম',
+    labelTxnId:'ট্রানজেকশন আইডি', placeholderTxnId:'যেমনঃ 8N7A9X2K1P',
+    labelSenderNumber:'যে নাম্বার থেকে পাঠিয়েছেন',
+    labelMessage:'অতিরিক্ত তথ্য (ঐচ্ছিক)', placeholderMessage:'পণ্যের বিবরণ বা কোনো বিশেষ নির্দেশনা থাকলে লিখুন...',
+    submitBtn:'অর্ডার সাবমিট করুন', loadingBtn:'পাঠানো হচ্ছে…',
+    successMsg:'🎉 ধন্যবাদ! আপনার অর্ডারটি সফলভাবে কনফার্ম করা হয়েছে। আমরা খুব শীঘ্রই আপনার দেওয়া নম্বরে যোগাযোগ করব। MiniPixelBD-কে বিশ্বাস করার জন্য আন্তরিক ধন্যবাদ — আমরা একটি বিশ্বস্ত প্রতিষ্ঠান হিসেবে আপনার পাশে আছি।',
+    errorMsg:'দুঃখিত, অর্ডার পাঠানো যায়নি। আবার চেষ্টা করুন।',
+    validationMsg:'অনুগ্রহ করে চিহ্নিত ফিল্ডগুলো সঠিকভাবে পূরণ করুন।',
+    footNote:'আপনার তথ্য নিরাপদ এবং শুধুমাত্র অর্ডার প্রক্রিয়াকরণের জন্য ব্যবহৃত হবে।',
+    selectPlaceholder:'নির্বাচন করুন',
+    payNoteOurNumber:'আমাদের __METHOD__ (Personal) নম্বরঃ',
+    payNoteInstruction:'নম্বরে ট্যাপ করলেই কপি হয়ে যাবে। এই নম্বরে Send Money করুন, তারপর ট্রানজেকশন আইডি ও যে নাম্বার থেকে পাঠিয়েছেন তা এখানে বসান। আমরা যাচাই করে কিছুক্ষণের মধ্যে আপনার সাথে যোগাযোগ করব।',
+    copiedLabel:'কপি হয়েছে', langSwitchTo:'বাং'
+  },
+  en: {
+    eyebrow:'Order Form', title:'Enter Your Order Details',
+    subtitle:'Please fill out the form below correctly — we will contact you shortly to confirm your order.',
+    labelName:'Full Name', placeholderName:'Enter your full name',
+    labelPhone:'Mobile Number', labelAltPhone:'Alternative Number',
+    phoneHint:'Active phone number — we will contact you on this number',
+    altphoneErr:'Mobile and alternative number cannot be the same — enter two different active numbers',
+    labelEmail:'Email',
+    labelDistrict:'District', labelThana:'Thana / Upazila', placeholderThana:'Enter your thana',
+    labelAddress:'Full Address', placeholderAddress:'House/holding no., road, area name — write in detail for courier delivery',
+    labelPayment:'Payment Method',
+    labelTxnId:'Transaction ID', placeholderTxnId:'e.g. 8N7A9X2K1P',
+    labelSenderNumber:'Number You Sent From',
+    labelMessage:'Additional Info (optional)', placeholderMessage:'Product details or any special instructions...',
+    submitBtn:'Submit Order', loadingBtn:'Sending…',
+    successMsg:'🎉 Thank you! Your order has been confirmed successfully. We will contact you on your given number very soon. Thank you for trusting MiniPixelBD — we are a trusted business, always here for you.',
+    errorMsg:'Sorry, the order could not be sent. Please try again.',
+    validationMsg:'Please correctly fill in the highlighted fields.',
+    footNote:'Your information is safe and will only be used for order processing.',
+    selectPlaceholder:'Select',
+    payNoteOurNumber:'Our __METHOD__ (Personal) Number:',
+    payNoteInstruction:'Tap a number to copy it instantly. Send Money to this number, then enter the Transaction ID and the number you sent from below. We will verify and contact you shortly.',
+    copiedLabel:'Copied', langSwitchTo:'EN'
+  }
+};
+const PAYMENT_LABEL = { bn:{ 'বিকাশ':'বিকাশ', 'নগদ':'নগদ' }, en:{ 'বিকাশ':'bKash', 'নগদ':'Nagad' } };
+
+let currentLang = 'bn';
+
+function applyLanguage(lang){
+  currentLang = lang;
+  document.documentElement.setAttribute('lang', lang);
+  try{ localStorage.setItem('orderform_lang', lang); }catch(e){}
+  document.title = I18N[lang].eyebrow;
+
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const key = el.getAttribute('data-i18n');
+    if(I18N[lang][key] !== undefined) el.textContent = I18N[lang][key];
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{
+    const key = el.getAttribute('data-i18n-placeholder');
+    if(I18N[lang][key] !== undefined) el.placeholder = I18N[lang][key];
+  });
+  document.querySelectorAll('.csel-value.placeholder').forEach(v=>{ v.textContent = I18N[lang].selectPlaceholder; });
+  document.getElementById('langLabel').textContent = I18N[lang].langSwitchTo;
+
+  // rebuild payment note in the new language if it's currently showing
+  const paymentVal = document.getElementById('paymentInput').value;
+  updatePaymentUI(paymentVal);
+}
+document.getElementById('langToggle').addEventListener('click', ()=>{
+  applyLanguage(currentLang === 'bn' ? 'en' : 'bn');
+});
+function initLang(){
+  let saved = null;
+  try{ saved = localStorage.getItem('orderform_lang'); }catch(e){}
+  applyLanguage(saved === 'en' ? 'en' : 'bn');
+}
+
+/* =================== THANA (upazila) DATA, best-effort by district =================== */
+const THANA_MAP = {
+"ফরিদপুর": ["ফরিদপুর সদর","বোয়ালমারী","আলফাডাঙ্গা","মধুখালী","নগরকান্দা","সালথা","ভাঙ্গা","চর ভদ্রাসন","সদরপুর"],
+"কিশোরগঞ্জ": ["কিশোরগঞ্জ সদর","ইটনা","অষ্টগ্রাম","করিমগঞ্জ","ভৈরব","কটিয়াদি","কুলিয়ারচর","তাড়াইল","নিকলী","পাকুন্দিয়া","বাজিতপুর","মিটামইন","হোসেনপুর"],
+"গোপালগঞ্জ": ["গোপালগঞ্জ সদর","মুকসুদপুর","কাশিয়ানী","কোটালীপাড়া","টুঙ্গিপাড়া"],
+"রাজবাড়ী": ["রাজবাড়ী সদর","গোয়ালন্দ","কালুখালী","পাংশা","বালিয়াকান্দি"],
+"টাঙ্গাইল": ["টাঙ্গাইল সদর","কালিহাতি","ঘাটাইল","বাসাইল","গোপালপুর","মির্জাপুর","ভূঞাপুর","নাগরপুর","মধুপুর","সখিপুর","দেলদুয়ার","ধনবাড়ী"],
+"মাদারীপুর": ["মাদারীপুর সদর","শিবচর","রাজৈর","কালকিনি","ডাসার"],
+"শরীয়তপুর": ["শরীয়তপুর সদর","জাজিরা","নড়িয়া","ভেদরগঞ্জ","ডামুড্যা","গোসাইরহাট"],
+"ঢাকা": ["ধামরাই","সাভার","দোহার","কেরানীগঞ্জ","নবাবগঞ্জ"],
+"মানিকগঞ্জ": ["মানিকগঞ্জ সদর","শিবালয়","ঘিওর","দৌলতপুর","সাটুরিয়া","সিঙ্গাইর","হরিরামপুর"],
+"মুন্সিগঞ্জ": ["মুন্সীগঞ্জ সদর","শ্রীনগর","লৌহজং","সিরাজদিখান","টংগিবাড়ী","গজারিয়া"],
+"গাজীপুর": ["গাজীপুর সদর","কালিয়াকৈর","কালীগঞ্জ","কাপাসিয়া","শ্রীপুর"],
+"নারায়ণগঞ্জ": ["নারায়ণগঞ্জ সদর","বন্দর","সোনারগাঁও","আড়াইহাজার","রূপগঞ্জ"],
+"নরসিংদী": ["নরসিংদী সদর","বেলাবো","মনোহরদী","শিবপুর","রায়পুরা","পলাশ"],
+"চট্টগ্রাম": ["বোয়ালখালী","কর্ণফুলি","পটিয়া","ফটিকছড়ি","মীরসরাই","সীতাকুণ্ড","চন্দনাইশ","আনোয়ারা","হাটহাজারী","সন্দ্বীপ","রাঙ্গুনিয়া","রাউজান","সাতকানিয়া","লোহাগাড়া","বাঁশখালী"],
+"কক্সবাজার": ["কক্সবাজার সদর","উখিয়া","কুতুবদিয়া","চকরিয়া","টেকনাফ","পেকুয়া","মহেশখালী","রামু","ঈদগাঁও"],
+"বান্দরবান": ["বান্দরবান সদর","আলিকদম","থানচি","নাইক্ষ্যংছড়ি","রুমা","রোয়াংছড়ি","লামা"],
+"লক্ষ্মীপুর": ["লক্ষ্মীপুর সদর","রায়পুর","রামগতি","কমলনগর","রামগঞ্জ"],
+"কুমিল্লা": ["কুমিল্লা সদর","সদর দক্ষিণ","ব্রাহ্মণপাড়া","বরুরা","চান্দিনা","দাউদকান্দি","লাকসাম","বুড়িচং","চৌদ্দগ্রাম","দেবিদ্বার","হোমনা","মুরাদনগর","নাঙ্গলকোট","মেঘনা","তিতাস","মনোহরগঞ্জ","লালমাই"],
+"খাগড়াছড়ি": ["খাগড়াছড়ি সদর","দীঘিনালা","পানছড়ি","গুইমারা","মহালছড়ি","মানিকছড়ি","মাটিরাঙ্গা","রামগড়","লক্ষীছড়ি"],
+"রাঙ্গামাটি": ["রাঙ্গামাটি সদর","কাউখালী","কাপ্তাই","জুরাছড়ি","নানিয়াচর","বরকল","বাঘাইছড়ি","বিলাইছড়ি","রাজস্থলী","লংগদু"],
+"নোয়াখালী": ["নোয়াখালী সদর","বেগমগঞ্জ","কোম্পানীগঞ্জ","হাতিয়া","সেনবাগ","সুবর্ণ চর","সোনাইমুড়ি","কবিরহাট"],
+"ব্রাহ্মণবাড়িয়া": ["ব্রাহ্মণবাড়িয়া সদর","বাঞ্ছারামপুর","আশুগঞ্জ","আখাউড়া","কসবা","নবীনগর","নাসিরনগর","সরাইল","বিজয়নগর"],
+"চাঁদপুর": ["চাঁদপুর সদর","হাজীগঞ্জ","কচুয়া","ফরিদগঞ্জ","মতলব উত্তর","মতলব দক্ষিণ","হাইমচর","শাহরাস্তি"],
+"ফেনী": ["ফেনী সদর","দাগনভূঁইয়া","সোনাগাজী","ছাগলনাইয়া","পরশুরাম","ফুলগাজী"],
+"কুষ্টিয়া": ["কুষ্টিয়া সদর","কুমারখালী","খোকসা","দৌলতপুর","ভেড়ামারা","মিরপুর"],
+"খুলনা": ["কয়রা","ডুমুরিয়া","তেরখাদা","দাকোপ","দিঘলিয়া","পাইকগাছা","ফুলতলা","বটিয়াঘাটা","রূপসা"],
+"চুয়াডাঙ্গা": ["চুয়াডাঙ্গা সদর","আলমডাঙ্গা","জীবননগর","দামুড়হুদা"],
+"ঝিনাইদহ": ["ঝিনাইদহ সদর","কালীগঞ্জ","কোটচাঁদপুর","মহেশপুর","শৈলকুপা","হরিণাকুন্ডু"],
+"বাগেরহাট": ["বাগেরহাট সদর","কচুয়া","চিতলমারী","ফকিরহাট","মোংলা","মোড়েলগঞ্জ","মোল্লাহাট","রামপাল","শরণখোলা"],
+"যশোর": ["যশোর সদর","অভয়নগর","কেশবপুর","চৌগাছা","ঝিকরগাছা","বাঘারপাড়া","মনিরামপুর","শার্শা"],
+"সাতক্ষীরা": ["সাতক্ষীরা সদর","আশাশুনি","কলারোয়া","কালীগঞ্জ","তালা","দেবহাটা","শ্যামনগর"],
+"মাগুরা": ["মাগুরা সদর","মোহাম্মদপুর","শালিখা","শ্রীপুর"],
+"মেহেরপুর": ["মেহেরপুর সদর","গাংনী","মুজিবনগর"],
+"নড়াইল": ["নড়াইল সদর","কালিয়া","লোহাগড়া"],
+"বরিশাল": ["বরিশাল সদর","আগৈলঝাড়া","বাকেরগঞ্জ","বাবুগঞ্জ","বানারীপাড়া","গৌরনদী","হিজলা","মেহেন্দিগঞ্জ","মুলাদী","উজিরপুর"],
+"বরগুনা": ["বরগুনা সদর","আমতলী","তালতলী","পাথরঘাটা","বেতাগি","বামনা"],
+"ভোলা": ["ভোলা সদর","চরফ্যাশন","তজমুদ্দিন","দৌলতখান","বোরহানউদ্দিন","মনপুরা","লালমোহন"],
+"পটুয়াখালী": ["পটুয়াখালী সদর","বাউফল","দশমিনা","গলাচিপা","কলাপাড়া","মির্জাগঞ্জ","দুমকি","রাঙ্গাবালী"],
+"পিরোজপুর": ["পিরোজপুর সদর","কাউখালী","নাজিরপুর","নেছারাবাদ (স্বরূপকাঠি)","ভান্ডারিয়া","মঠবাড়িয়া","ইন্দুরকানী"],
+"ঝালকাঠি": ["ঝালকাঠি সদর","কাঁঠালিয়া","নলছিটি","রাজাপুর"],
+"হবিগঞ্জ": ["হবিগঞ্জ সদর","নবীগঞ্জ","বাহুবল","চুনারুঘাট","শায়েস্তাগঞ্জ","মাধবপুর","লাখাই","বানিয়াচং","আজমিরীগঞ্জ"],
+"মৌলভীবাজার": ["মৌলভীবাজার সদর","রাজনগর","শ্রীমঙ্গল","কমলগঞ্জ","কুলাউড়া","জুড়ী","বড়লেখা"],
+"সুনামগঞ্জ": ["সুনামগঞ্জ সদর","বিশ্বম্ভরপুর","তাহিরপুর","মধ্যনগর","ধর্মপাশা","জামালগঞ্জ","শান্তিগঞ্জ","ছাতক","দোয়ারাবাজার","জগন্নাথপুর","দিরাই","শাল্লা"],
+"সিলেট": ["সিলেট সদর","দক্ষিণ সুরমা","ওসমানীনগর","জকিগঞ্জ","বিশ্বনাথ","কানাইঘাট","বালাগঞ্জ","জৈন্তাপুর","ফেঞ্চুগঞ্জ","গোলাপগঞ্জ","বিয়ানীবাজার","গোয়াইনঘাট","কোম্পানীগঞ্জ"],
+"দিনাজপুর": ["দিনাজপুর সদর","বিরামপুর","চিরিরবন্দর","বীরগঞ্জ","ঘোড়াঘাট","ফুলবাড়ী","কাহারোল","হাকিমপুর","পার্বতীপুর","বোচাগঞ্জ","খানসামা","নবাবগঞ্জ","বিরল"],
+"গাইবান্ধা": ["গাইবান্ধা সদর","ফুলছড়ি","গোবিন্দগঞ্জ","পলাশবাড়ী","সাদুল্লাপুর","সাঘাটা","সুন্দরগঞ্জ"],
+"কুড়িগ্রাম": ["কুড়িগ্রাম সদর","উলিপুর","চর রাজিবপুর","চিলমারী","নাগেশ্বরী","ফুলবাড়ী","ভুরুঙ্গামারী","রাজারহাট","রৌমারী"],
+"নীলফামারী": ["নীলফামারী সদর","ডোমার","ডিমলা","জলঢাকা","কিশোরগঞ্জ","সৈয়দপুর"],
+"পঞ্চগড়": ["পঞ্চগড় সদর","দেবীগঞ্জ","তেতুলিয়া","আটোয়ারী","বোদা"],
+"রংপুর": ["রংপুর সদর","বদরগঞ্জ","গংগাচড়া","কাউনিয়া","মিঠাপুকুর","পীরগাছা","পীরগঞ্জ","তারাগঞ্জ"],
+"ঠাকুরগাঁও": ["ঠাকুরগাঁও সদর","পীরগঞ্জ","বালিয়াডাঙ্গী","রানীশংকৈল","হরিপুর"],
+"বগুড়া": ["বগুড়া সদর","আদমদিঘী","ধুনট","দুপচাঁচিয়া","গাবতলী","কাহালু","সারিয়াকান্দি","শেরপুর","শিবগঞ্জ","নন্দীগ্রাম","শাজাহানপুর","সোনাতলা"],
+"চাঁপাইনবাবগঞ্জ": ["চাঁপাইনবাবগঞ্জ সদর","গোমস্তাপুর","শিবগঞ্জ","নাচোল","ভোলাহাট"],
+"জয়পুরহাট": ["জয়পুরহাট সদর","পাঁচবিবি","কালাই","ক্ষেতলাল","আক্কেলপুর"],
+"নওগাঁ": ["নওগাঁ সদর","পত্নীতলা","ধামুরহাট","মহাদেবপুর","পোরশা","সাপাহার","বদলগাছী","মান্দা","নিয়ামতপুর","আত্রাই","রানীনগর"],
+"নাটোর": ["নাটোর সদর","বাগাতিপাড়া","বরাইগ্রাম","গুরুদাসপুর","লালপুর","সিংড়া","নলডাঙ্গা"],
+"পাবনা": ["পাবনা সদর","আটঘরিয়া","ঈশ্বরদী","চাটমোহর","ফরিদপুর","বেড়া","ভাঙ্গুরা","সাঁথিয়া","সুজানগর"],
+"রাজশাহী": ["রাজশাহী সদর","বাঘা","পুঠিয়া","পবা","বাগমারা","তানোর","মোহনপুর","চারঘাট","গোদাগারী","দূর্গাপুর"],
+"সিরাজগঞ্জ": ["সিরাজগঞ্জ সদর","উল্লাপাড়া","কাজীপুর","কামারখন্দ","চৌহালি","তাড়াশ","বেলকুচি","রায়গঞ্জ","শাহজাদপুর"],
+"জামালপুর": ["জামালপুর সদর","বকশীগঞ্জ","দেওয়ানগঞ্জ","ইসলামপুর","মাদারগঞ্জ","মেলান্দহ","সরিষাবাড়ি"],
+"ময়মনসিংহ": ["ময়মনসিংহ সদর","ত্রিশাল","গৌরীপুর","মুক্তাগাছা","ফুলপুর","তারাকান্দা","হালুয়াঘাট","গফরগাঁও","ভালুকা","ফুলবাড়িয়া","ঈশ্বরগঞ্জ","নান্দাইল","ধোবাউড়া"],
+"নেত্রকোণা": ["নেত্রকোণা সদর","আটপাড়া","বারহাট্টা","দুর্গাপুর","খালিয়াজুড়ি","কলমাকান্দা","কেন্দুয়া","মদন","মোহনগঞ্জ","পূর্বধলা"],
+"শেরপুর": ["শেরপুর সদর","ঝিনাইগাতী","নকলা","নালিতাবাড়ী","শ্রীবরদী"]
+};
+
+function populateThanaList(district){
+  const dl = document.getElementById('thanaList');
+  dl.innerHTML = '';
+  const list = THANA_MAP[district] || [];
+  list.forEach(name=>{
+    const opt = document.createElement('option');
+    opt.value = name;
+    dl.appendChild(opt);
+  });
+}
+
+/* =================== custom dropdown behavior =================== */
+function initCustomSelect(root){
+  const trigger = root.querySelector('.csel-trigger');
+  const panel = root.querySelector('.csel-panel');
+  const valueEl = root.querySelector('.csel-value');
+  const hiddenInput = root.parentElement.querySelector('input[type="hidden"]');
+  const options = root.querySelectorAll('.csel-option');
+
+  trigger.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    document.querySelectorAll('.csel.open').forEach(o=>{ if(o!==root) o.classList.remove('open'); });
+    root.classList.toggle('open');
+  });
+
+  options.forEach(opt=>{
+    opt.addEventListener('click', ()=>{
+      options.forEach(o=>o.classList.remove('selected'));
+      opt.classList.add('selected');
+      valueEl.textContent = opt.textContent;
+      valueEl.classList.remove('placeholder');
+      hiddenInput.value = opt.dataset.value;
+      root.classList.remove('open','invalid');
+      root.dispatchEvent(new CustomEvent('cselchange', { detail: opt.dataset.value }));
+    });
+  });
+
+  panel.addEventListener('click', e=> e.stopPropagation());
+}
+document.querySelectorAll('.csel').forEach(initCustomSelect);
+document.addEventListener('click', ()=>{
+  document.querySelectorAll('.csel.open').forEach(o=>o.classList.remove('open'));
+});
+
+document.getElementById('districtSel').addEventListener('cselchange', (e)=>{
+  populateThanaList(e.detail);
+  document.getElementById('thana').value = '';
+});
+
+/* =================== bKash / Nagad copy chips + conditional txn box =================== */
+const BKASH_NUMBERS = ['01813468673', '01887226819']; // দুটোই বিকাশ পার্সোনাল নম্বর
+const NAGAD_NUMBER = '01887226819';
+
+const ICON_COPY = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+const ICON_CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+
+function copyText(text){
+  return new Promise((resolve)=>{
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(()=>resolve()).catch(()=>{ fallbackCopy(text); resolve(); });
+    } else {
+      fallbackCopy(text); resolve();
+    }
+  });
+}
+function fallbackCopy(text){
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try{ document.execCommand('copy'); }catch(err){}
+  document.body.removeChild(ta);
+}
+function buildNumberChip(num){
+  return '<button type="button" class="num-chip" data-num="' + num + '">' +
+    '<span class="chip-icon">' + ICON_COPY + '</span>' +
+    '<span class="chip-label">' + num + '</span></button>';
+}
+function bindChipCopy(container){
+  container.querySelectorAll('.num-chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      const num = chip.dataset.num;
+      copyText(num).then(()=>{
+        clearTimeout(chip._t);
+        chip.classList.add('copied');
+        chip.querySelector('.chip-icon').innerHTML = ICON_CHECK;
+        chip.querySelector('.chip-label').textContent = I18N[currentLang].copiedLabel;
+        chip._t = setTimeout(()=>{
+          chip.classList.remove('copied');
+          chip.querySelector('.chip-icon').innerHTML = ICON_COPY;
+          chip.querySelector('.chip-label').textContent = num;
+        }, 1400);
+      });
+    });
+  });
+}
+
+const txnWrap = document.getElementById('txnWrap');
+const txnInput = document.getElementById('txnid');
+const senderNumberInput = document.getElementById('senderNumber');
+const payNote = document.getElementById('payNote');
+
+function updatePaymentUI(value){
+  if(value === 'বিকাশ' || value === 'নগদ'){
+    txnWrap.classList.add('open');
+    txnInput.setAttribute('required','required');
+    senderNumberInput.setAttribute('required','required');
+    const nums = value === 'বিকাশ' ? BKASH_NUMBERS : [NAGAD_NUMBER];
+    const chipsHtml = nums.map(buildNumberChip).join('');
+    const methodLabel = PAYMENT_LABEL[currentLang][value];
+    const line1 = I18N[currentLang].payNoteOurNumber.replace('__METHOD__', methodLabel);
+    payNote.innerHTML =
+      '<p>' + line1 + '</p>' +
+      '<div class="pay-numbers">' + chipsHtml + '</div>' +
+      '<p>' + I18N[currentLang].payNoteInstruction + '</p>';
+    bindChipCopy(payNote);
+  } else {
+    txnWrap.classList.remove('open');
+    txnInput.removeAttribute('required');
+    txnInput.classList.remove('invalid');
+    txnInput.value = '';
+    senderNumberInput.removeAttribute('required');
+    senderNumberInput.classList.remove('invalid');
+    senderNumberInput.value = '';
+    payNote.innerHTML = '';
+  }
+}
+document.getElementById('paymentSel').addEventListener('cselchange', (e)=> updatePaymentUI(e.detail));
+
+/* =================== phone hints =================== */
+const phone = document.getElementById('phone');
+const altphone = document.getElementById('altphone');
+const altphoneField = altphone.closest('.field');
+const districtSel = document.getElementById('districtSel');
+const paymentSel = document.getElementById('paymentSel');
+
+function wirePhoneHint(inputEl, hintEl){
+  inputEl.addEventListener('input', ()=>{
+    const valid = /^01[3-9][0-9]{8}$/.test(inputEl.value);
+    hintEl.classList.toggle('show', valid);
+  });
+}
+wirePhoneHint(phone, document.getElementById('phoneHint'));
+wirePhoneHint(altphone, document.getElementById('altphoneHint'));
+
+/* =================== form submit + validation =================== */
+const form = document.getElementById('orderForm');
+const btn = document.getElementById('submitBtn');
+const btnText = document.getElementById('btnText');
+const statusBox = document.getElementById('statusBox');
+
+function validateForm(){
+  let ok = true;
+
+  form.querySelectorAll('input[required], textarea[required]').forEach(el=>{
+    el.classList.remove('invalid');
+    if(!el.checkValidity()){ el.classList.add('invalid'); ok = false; }
+  });
+
+  [districtSel, paymentSel].forEach(sel=>{
+    const hidden = sel.parentElement.querySelector('input[type="hidden"]');
+    sel.classList.remove('invalid');
+    if(!hidden.value){ sel.classList.add('invalid'); ok = false; }
+  });
+
+  altphoneField.classList.remove('show-err');
+  if(phone.value && altphone.value && phone.value === altphone.value){
+    altphoneField.classList.add('show-err');
+    altphone.classList.add('invalid');
+    ok = false;
+  }
+
+  return ok;
+}
+
+form.addEventListener('submit', async function(e){
+  e.preventDefault();
+  statusBox.classList.remove('show','ok','err');
+
+  if(!validateForm()){
+    statusBox.textContent = I18N[currentLang].validationMsg;
+    statusBox.classList.add('show','err');
+    return;
+  }
+
+  btn.classList.add('loading');
+  btn.disabled = true;
+  btnText.textContent = I18N[currentLang].loadingBtn;
+
+  const formData = new FormData(form);
+  const payload = Object.fromEntries(formData.entries());
+
+  try{
+    const res = await fetch(form.action, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+
+    if(res.ok && data.success){
+      statusBox.textContent = I18N[currentLang].successMsg;
+      statusBox.classList.add('show','ok');
+      form.reset();
+      document.querySelectorAll('.phone-hint.show').forEach(h=>h.classList.remove('show'));
+      document.querySelectorAll('.csel-value').forEach(v=>{ v.textContent = I18N[currentLang].selectPlaceholder; v.classList.add('placeholder'); });
+      document.querySelectorAll('.csel-option.selected').forEach(o=>o.classList.remove('selected'));
+      updatePaymentUI('');
+      document.getElementById('thanaList').innerHTML = '';
+    } else {
+      throw new Error(data.message || 'error');
+    }
+  } catch(err){
+    statusBox.textContent = I18N[currentLang].errorMsg;
+    statusBox.classList.add('show','err');
+  } finally {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+    btnText.textContent = I18N[currentLang].submitBtn;
+  }
+});
+
+/* =================== ambient parallax =================== */
+const orbs = document.querySelectorAll('.orb');
+const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!prefersReduced && window.matchMedia('(pointer:fine)').matches){
+  document.addEventListener('mousemove', (e)=>{
+    const x = (e.clientX / window.innerWidth - 0.5);
+    const y = (e.clientY / window.innerHeight - 0.5);
+    orbs.forEach((orb, i)=>{
+      const depth = (i+1) * 6;
+      orb.style.transform = `translate(${x*depth}px, ${y*depth}px)`;
+    });
+  });
+}
+
+/* =================== init (run after all consts above are declared) =================== */
+initTheme();
+initLang();
+</script>
+
+</body>
+</html>
